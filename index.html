@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TITANIC Processo de Registro</title>
+    <style>
+        :root {
+            --bg-purple: #1e0b36;
+            --card-dark: #130624;
+            --accent-yellow: #ffcc00;
+            --btn-blue: #007bff;
+            --btn-green: #28a745;
+            --text-light: #ffffff;
+            --muted-gray: #b3a2c7;
+        }
+        
+        body, html {
+            background-color: var(--bg-purple);
+            color: var(--text-light);
+            font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Top Bar Mirroring Screenshot layout */
+        .top-navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 20px;
+            background: rgba(0,0,0,0.2);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            font-size: 14px;
+        }
+        .top-navbar .meta-info { display: flex; flex-direction: column; }
+        .top-navbar .meta-info span:first-child { font-weight: bold; }
+        .top-navbar .meta-info span:last-child { font-size: 11px; color: var(--muted-gray); }
+
+        .main-viewport {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* Card components mirroring white step blocks */
+        .white-card {
+            background: #ffffff;
+            color: #333333;
+            border-radius: 12px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            text-align: center;
+            margin-top: 40px;
+        }
+        .white-card h2 { color: var(--btn-blue); font-size: 24px; margin-bottom: 15px; }
+        .white-card p { font-size: 14px; color: #666; line-height: 1.5; }
+
+        /* General UI container rules */
+        .standard-panel {
+            width: 100%;
+            max-width: 420px;
+            display: none;
+            text-align: center;
+        }
+        .standard-panel.active { display: block; }
+
+        /* Timer Circle Graphic */
+        .timer-wrapper {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(19, 6, 36, 0.95);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+        .timer-box {
+            background: linear-gradient(135deg, #ffd700, #ffaa00);
+            color: #000;
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+            font-weight: bold;
+            box-shadow: 0 0 20px rgba(255,204,0,0.4);
+        }
+        .timer-title { font-size: 22px; font-weight: bold; color: var(--accent-yellow); margin-bottom: 10px; }
+
+        /* Buttons definitions matching references */
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+        .btn-primary { background-color: var(--btn-blue); color: white; }
+        .btn-warning { background-color: var(--accent-yellow); color: black; }
+        .btn-success { background-color: var(--btn-green); color: white; }
+
+        /* Fake Placement Content Structures */
+        .ad-banner-placement {
+            background: linear-gradient(rgba(30,11,54,0.4), rgba(0,0,0,0.4)), url('https://via.placeholder.com/400x250/251045/ffffff?text=OLYMPUS+MONETIZA%C3%87%C3%83O') center/cover;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            height: 200px;
+            margin: 15px 0;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 15px;
+            text-align: left;
+            box-sizing: border-box;
+        }
+
+        /* Fake Verification Cloudflare Layer */
+        .verification-overlay {
+            position: fixed;
+            top:0; left:0; width:100%; height:100%;
+            background: #111;
+            z-index: 10000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Inline Spinners */
+        .spinner {
+            border: 4px solid rgba(255,255,255,0.1);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border-left-color: var(--accent-yellow);
+            animation: spin 1s linear infinite;
+            margin: 15px auto;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        .header-instruction {
+            background: rgba(0,0,0,0.3);
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 2px solid rgba(255,255,255,0.05);
+            margin-bottom: 20px;
+        }
+        .security-alert-box {
+            background: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-align: left;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="top-navbar">
+        <div style="display:flex; align-items:center; gap:15px;">
+            <span>✕</span>
+            <div class="meta-info">
+                <span id="nav-route-title">Processo de Registro - Etapa 1</span>
+                <span>titenic-injector.site</span>
+            </div>
+        </div>
+        <div style="display:flex; gap:20px; font-size:18px;">
+            <span>🔀</span><span>⋮</span>
+        </div>
+    </div>
+
+    <div id="cloudflare-gate" class="verification-overlay" style="display:none;">
+        <div class="spinner"></div>
+        <h3 style="margin-top:10px;">Checking if the site connection is secure...</h3>
+        <p style="font-size:12px; color:#666;">titenic-injector.site needs to review the security of your connection before proceeding.</p>
+    </div>
+
+    <div id="blocking-timer-layer" class="timer-wrapper" style="display:none;">
+        <h3 id="timer-header-title" class="timer-title">TITANIC</h3>
+        <div class="timer-box" id="time-countdown-node">18</div>
+        <p style="color: var(--muted-gray); font-size: 13px; margin-top:15px;">AGUARDE ATÉ O TÉRMINO DO TIMER...</p>
+    </div>
+
+    <div class="main-viewport">
+
+        <div id="panel-gateway" class="standard-panel active">
+            <div class="white-card">
+                <div style="font-size:12px; color:#888; text-align:left; margin-bottom:10px;" id="gateway-progress-idx">Progresso: Etapa 1 de 1</div>
+                <div style="width:100%; height:6px; background:#eee; border-radius:3px; margin-bottom:20px; overflow:hidden;">
+                    <div style="width:100%; height:100%; background:var(--btn-blue);"></div>
+                </div>
+                <h2>Primeiro Passo</h2>
+                <p>Para continuar, clique no botão abaixo para completar a primeira etapa do processo. Você será redirecionado e depois retornará a esta página.</p>
+                
+                <div class="security-alert-box">
+                    <strong>⚠️ Aviso de Segurança:</strong> Não atualize a página após clicar no botão. O link é único e expira após o uso. O uso de bots ou VPNs resultará em bloqueio imediato.
+                </div>
+
+                <button class="action-btn btn-primary" id="gateway-continue-btn">
+                    <span>→</span> Continuar para a Etapa
+                </button>
+                <div id="gateway-loader-node" style="display:none;">
+                    <div class="spinner"></div>
+                    <p style="color:#666; font-size:12px;">Processando requisição...</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="panel-ad-wall" class="standard-panel">
+            <div class="header-instruction" id="ad-wall-instruction-text">Clique em um @nunc1o para liberar</div>
+            
+            <button class="action-btn btn-warning" id="ad-lock-status-btn" style="margin-bottom:20px; border-radius:4px;" disabled>🔒 Bloqueado</button>
+            
+            <div class="ad-banner-placement" onclick="handleAdInteraction()">
+                <div style="background:var(--accent-yellow); color:#000; font-size:10px; font-weight:bold; padding:2px 6px; width:fit-content; border-radius:2px; margin-bottom:5px;">DINHEIRO NUNCA FOI TÃO FÁCIL</div>
+                <h3 style="margin:0 0 5px 0; font-size:18px;">Transforme seu tráfego em monetização</h3>
+                <span style="font-size:11px; color:var(--muted-gray);">Junte-se e ganhe de forma prática e fácil</span>
+            </div>
+
+            <div class="ad-banner-placement" onclick="handleAdInteraction()">
+                <div style="background:var(--accent-yellow); color:#000; font-size:10px; font-weight:bold; padding:2px 6px; width:fit-content; border-radius:2px; margin-bottom:5px;">TITANIC PARTNER</div>
+                <h3 style="margin:0 0 5px 0; font-size:18px;">Premium Client Access System v1</h3>
+                <span style="font-size:11px; color:var(--muted-gray);">Click to verify validation signature metrics</span>
+            </div>
+
+            <div id="ad-processing-loader" style="display:none; margin-top:30px;">
+                <p style="font-style:italic; color:var(--accent-yellow);" id="ad-loader-label">Liberando o acesso ...</p>
+                <div class="spinner"></div>
+            </div>
+
+            <button class="action-btn btn-success" id="ad-final-release-btn" style="display:none; margin-top:20px;">
+                ✓ Clique para Continuar
+            </button>
+        </div>
+
+        <div id="panel-dispatch" class="standard-panel">
+            <div class="white-card" style="background: var(--card-dark); color: #fff; border: 1px solid rgba(255,255,255,0.1);">
+                <h2 style="color: var(--accent-yellow);">TITANIC KEY GENERATOR</h2>
+                <p style="color: var(--muted-gray);">Verificação concluída com sucesso! Clique no botão abaixo para gerar sua chave de acesso segura.</p>
+                
+                <button class="action-btn btn-warning" id="dispatch-generate-btn" style="margin: 20px 0;">GERAR CHAVE SECURA</button>
+                
+                <div id="dispatch-processing-node" style="display:none;">
+                    <div class="spinner"></div>
+                    <p style="font-size:12px; color:var(--accent-yellow);">Consultando barramento do Firebase...</p>
+                </div>
+
+                <div id="dispatch-success-box" style="display:none;">
+                    <div style="background:#000; padding:15px; border-radius:6px; border:1px dashed var(--accent-yellow); font-family:monospace; font-size:18px; color:#2ecc71; margin-bottom:10px;" id="key-output-field"></div>
+                    <p style="font-size:11px; color: var(--muted-gray); margin-bottom:15px;" id="key-expiry-label"></p>
+                    <button class="action-btn btn-primary" id="key-copy-action-btn">Copiar Chave</button>
+                </div>
+                
+                <div style="font-size:11px; color:var(--muted-gray); margin-top:20px;">Developer by Biswajit Rabha</div>
+            </div>
+        </div>
+
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+        databaseURL: "https://titenic-injector-default-rtdb.firebaseio.com/"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const database = getDatabase(app);
+
+    // Flow Management Configurations State Engine Matrices
+    let currentGlobalStage = 1;
+    const terminalMaxStages = 8;
+    let stageStepExecutionState = "gateway"; // Context scopes: gateway -> timer -> placement -> release
+    let activeIntervalLoopRef;
+
+    const uiPanelsMap = {
+        gateway: document.getElementById('panel-gateway'),
+        adWall: document.getElementById('panel-ad-wall'),
+        dispatch: document.getElementById('panel-dispatch')
+    };
+
+    function clearRenderActiveView(targetPanelKey) {
+        Object.values(uiPanelsMap).forEach(el => el.classList.remove('active'));
+        uiPanelsMap[targetPanelKey].classList.add('active');
+    }
+
+    // Phase 1 Activation Hooks
+    document.getElementById('gateway-continue-btn').addEventListener('click', () => {
+        document.getElementById('gateway-continue-btn').style.display = 'none';
+        document.getElementById('gateway-loader-node').style.display = 'block';
+        
+        setTimeout(() => {
+            document.getElementById('gateway-loader-node').style.display = 'none';
+            triggerCloudflareInterference(() => {
+                startTimerSequenceStage();
+            });
+        }, 1200);
+    });
+
+    // Cloudflare Verification Loader Execution
+    function triggerCloudflareInterference(completionCallback) {
+        const cfLayer = document.getElementById('cloudflare-gate');
+        cfLayer.style.display = 'flex';
+        setTimeout(() => {
+            cfLayer.style.display = 'none';
+            completionCallback();
+        }, 2000);
+    }
+
+    // Phase 2 Timer Engine Implementations
+    function startTimerSequenceStage() {
+        document.getElementById('nav-route-title').innerText = `As tarifas de Trump podem estar no aug...`;
+        const timerLayer = document.getElementById('blocking-timer-layer');
+        const countdownNode = document.getElementById('time-countdown-node');
+        document.getElementById('timer-header-title').innerText = "TITANIC";
+        
+        let localTimeTicker = 18;
+        countdownNode.innerText = localTimeTicker;
+        timerLayer.style.display = 'flex';
+        window.scrollTo(0,0);
+
+        clearInterval(activeIntervalLoopRef);
+        activeIntervalLoopRef = setInterval(() => {
+            localTimeTicker--;
+            countdownNode.innerText = localTimeTicker;
+            if(localTimeTicker <= 0) {
+                clearInterval(activeIntervalLoopRef);
+                timerLayer.style.display = 'none';
+                evaluateNextSubStepDeployment();
+            }
+        }, 1000);
+    }
+
+    function evaluateNextSubStepDeployment() {
+        clearRenderActiveView('adWall');
+        document.getElementById('nav-route-title').innerText = `Download`;
+  
